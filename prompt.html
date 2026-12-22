@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The prompt — AURELIA No.7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#efece4;--dim:#8d8a84;--gold:#c9a227;--rule:rgba(239,236,228,.14)}
+    *{box-sizing:border-box}
+    body{margin:0;background:#07070a;color:var(--ink);font:300 15px/1.75 'Inter',system-ui,sans-serif}
+    .vignette{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 100% at 50% 40%,rgba(0,0,0,0) 40%,rgba(0,0,0,.5) 85%,rgba(0,0,0,.85) 100%)}
+    main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:96px 6vw 120px}
+    header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:64px}
+    .mark{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;letter-spacing:.42em;font-weight:500}
+    a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px}
+    a:hover{border-color:var(--gold)}
+    .back{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+    .eyebrow{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--dim);margin:0 0 14px}
+    h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-size:clamp(38px,6vw,72px);line-height:.96;letter-spacing:-.02em;margin:0 0 22px}
+    .lede{color:var(--dim);max-width:52ch;margin:0 0 48px}
+    h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:30px;line-height:1.1;margin:54px 0 14px;padding-top:20px;border-top:1px solid var(--rule)}
+    p{margin:0 0 16px}
+    strong{font-weight:400;color:#fff}
+    ul{margin:0 0 16px;padding-left:20px}
+    li{margin:0 0 8px}
+    code{font:300 13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--gold);background:rgba(201,162,39,.08);padding:1px 5px;border-radius:2px}
+    .copy{position:fixed;right:24px;bottom:24px;z-index:2;font:300 10px/1 'Inter',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);background:rgba(10,10,12,.78);border:1px solid var(--rule);padding:12px 16px;cursor:pointer}
+    .copy:hover{border-color:var(--gold)}
+    .copied{border-color:var(--gold);color:var(--gold)}
+    @media (max-width:640px){main{padding-top:64px}}
+  </style>
+</head>
+<body>
+  <div class="vignette"></div>
+  <main>
+    <header>
+      <span class="mark">AURELIA</span>
+      <a class="back" href="index.html">&larr; back to the watch</a>
+    </header>
+    <p class="eyebrow">Aurelia No.7 &middot; Calibre A&nbsp;72</p>
+    <h1>The prompt.</h1>
+    <p class="lede">The brief that produced this page, rewritten after the build so it encodes the parts that actually mattered. Give it to any agentic coding model with a browser it can look at.</p>
+    <article id="doc"></article>
+  </main>
+  <button class="copy" id="copy" type="button">Copy prompt</button>
+  <script>
+    const src = document.getElementById('doc');
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    let raw = '';
+    fetch('PROMPT.md').then((r) => r.text()).then((md) => {
+      raw = md.split(/^---$/m).slice(1).join('---').trim() || md;
+      const out = []; let para = [], list = null;
+      const flush = () => {
+        if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; }
+        if (list) { out.push(list === 'ol' ? '</ol>' : '</ul>'); list = null; }
+      };
+      for (const line of raw.split('\n')) {
+        const s = line.trim();
+        if (list && /^\s{2,}\S/.test(line) && out.length && out[out.length - 1].endsWith('</li>')) {
+          out[out.length - 1] = out[out.length - 1].slice(0, -5) + ' ' + inline(s) + '</li>';
+          continue;
+        }
+        if (!s) { flush(); continue; }
+        if (s.startsWith('## ')) { flush(); out.push('<h2>' + inline(s.slice(3)) + '</h2>'); continue; }
+        const ol = s.match(/^(\d+)\.\s+(.*)$/), ul = s.match(/^-\s+(.*)$/);
+        if (ol || ul) {
+          const kind = ol ? 'ol' : 'ul';
+          if (para.length) flush();
+          if (list && list !== kind) flush();
+          if (!list) { out.push(kind === 'ol' ? '<ol>' : '<ul>'); list = kind; }
+          out.push('<li>' + inline((ol ? ol[2] : ul[1])) + '</li>');
+          continue;
+        }
+        if (list) flush();
+        para.push(s);
+      }
+      flush();
+      src.innerHTML = out.join('\n');
+    });
+    document.getElementById('copy').addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(raw); e.target.textContent = 'Copied'; e.target.classList.add('copied'); }
+      catch (err) { e.target.textContent = 'Copy failed'; }
+      setTimeout(() => { e.target.textContent = 'Copy prompt'; e.target.classList.remove('copied'); }, 1800);
+    });
+  </script>
+</body>
+</html>
