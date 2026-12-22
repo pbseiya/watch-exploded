@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AURELIA No.7 — Mechanical Dissection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400&display=swap">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="brand">
+    <span class="mark">AURELIA</span>
+    <span class="sub">Calibre A-72 · Mechanical Dissection</span>
+  </header>
+  <a class="prompt-link" href="prompt.html">The prompt &rarr;</a>
+
+  <section id="hero" class="hero">
+    <p class="eyebrow">Haute horlogerie · 41 mm · 72 h reserve</p>
+    <h1>Twenty<span>‑</span>eight parts.<br>One heartbeat.</h1>
+    <p class="hint">Scroll to take it apart</p>
+  </section>
+
+  <section id="outro" class="outro">
+    <p class="eyebrow">Aurelia No.7 · Calibre A&nbsp;72</p>
+    <h2>Whole again.</h2>
+    <p class="outro-spec">28 parts · 41 mm · 72 hours · 4 Hz</p>
+  </section>
+
+  <aside id="hud" class="hud" aria-hidden="true">
+    <span>01 Strap</span><span>02 Case back</span><span>03 Rotor</span><span>04 Plate</span><span>05 Gear train</span><span>06 Balance</span><span>07 Barrel</span><span>08 Dial</span><span>09 Hands</span><span>10 Crystal</span>
+  </aside>
+
+  <aside id="panel" class="panel" aria-live="polite">
+    <span id="p-index" class="p-index">01 / 10</span>
+    <h2 id="p-name">Sapphire Crystal</h2>
+    <p id="p-purpose" class="p-purpose"></p>
+    <p id="p-spec" class="p-spec"></p>
+  </aside>
+
+  <div id="progress" class="progress"><i id="progress-bar"></i></div>
+  <div id="hint" class="hint-bottom">scroll</div>
+  <div id="click-flash" class="click-flash"></div>
+  <div id="scroll-spacer"></div>
+
+  <script>window.addEventListener('error', e => { document.title = 'ERR: ' + (e.message || (e.target && e.target.src)) + ' @' + (e.lineno||''); }, true);</script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script type="module" src="src/main.js?v=29"></script>
+</body>
+</html>
