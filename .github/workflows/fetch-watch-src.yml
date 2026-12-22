@@ -1,0 +1,27 @@
+name: fetch-watch-src
+on:
+  push:
+    paths:
+      - '.github/workflows/fetch-watch-src.yml'
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download source
+        run: |
+          mkdir -p src
+          curl -fsSL https://files.catbox.moe/xp7ctt.js -o src/main.js
+          curl -fsSL https://files.catbox.moe/gip4yi.js -o src/parts.js
+          curl -fsSL https://files.catbox.moe/1k3urr.css -o src/style.css
+      - name: commit source and remove this workflow
+        run: |
+          git config user.name "Coder"
+          git config user.email "coder@rakazo.local"
+          git add src
+          git commit -m "Add watch source: parts.js, main.js, style.css"
+          git rm -q .github/workflows/fetch-watch-src.yml
+          git commit -m "Remove temporary source fetch workflow"
+          git push
